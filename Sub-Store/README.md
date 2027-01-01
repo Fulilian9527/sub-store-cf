@@ -20,8 +20,8 @@ RapidProxy 提供 90M+ 住宅 IP，覆盖 195+ 个国家和地区，支持 HTTP(
 <br/>使用优惠码 RAPID10，享受 10% 折扣。<br/><a href="https://www.rapidproxy.io/?ref=sub">访问 RapidProxy</a></td>
 </tr>
 <tr>
-<td width="180"><a href="https://api.muteki.site/register?aff=XREAM&promo=XREAM"><img src="./assets/banners/MaruCode.jpg" alt="MaruCode" width="150"></a></td>
-<td><a href="https://api.muteki.site/register?aff=XREAM&promo=XREAM">MaruCode</a> 是一家偶尔做做慈善的小破站 API，自营号池，已运营半年有余，本站不搞充值营销套路，主要提供 Codex(GPT 6.3 Astra Sol等)、Claude Code(Claude Fable 5.2 Opus 5.5等)、GPT Image 2.6 等主流模型，支持 WebSocket 协议，明码标价(Codex 0.04x, Claude 0.25x)，实时汇率,支持Model指纹检测，欢迎学校、企业、工作室个人对接. <a href="https://images-2.muteki.site">生图工作台 🖼</a></td>
+<td width="180"><a href="https://maruko.si/register?aff=XREAM&promo=XREAM"><img src="./assets/banners/MaruCode.jpg" alt="MaruCode" width="150"></a></td>
+<td><a href="https://maruko.si/register?aff=XREAM&promo=XREAM">MaruCode</a> 是一家偶尔做做慈善的小破站 API，自营号池，已运营半年有余，本站不搞充值营销套路，主要提供 Codex(GPT 6.3 Astra Sol等)、Claude Code(Claude Fable 5.2 Opus 5.5等)、GPT Image 2.6 等主流模型，支持 WebSocket 协议，明码标价(Codex 0.045x, Claude 0.25x)，实时汇率, 支持 Model 指纹检测，欢迎学校、企业、工作室个人对接. <a href="https://images-2.muteki.site">生图工作台 🖼</a></td>
 </tr>
 </tbody>
 </table>
@@ -156,7 +156,8 @@ Push URLs may contain secrets: treat `SUB_STORE_PUSH_SERVICE` as privileged conf
 
   example: `socks5+tls://user:pass@ip:port#name`
 
-- [x] URI(AnyTLS, SOCKS, SS, SSR, VMess, VLESS, Trojan, Hysteria, Hysteria 2, TUIC v5, WireGuard, mieru)
+- [x] URI(AnyTLS, SOCKS, SS, SSR, VMess, VLESS, Trojan, Hysteria, Hysteria 2, TUIC v5, WireGuard, mieru, NaiveProxy)
+  > NaiveProxy links use `naive+https://` or `naive+quic://`. The default port is 443.
   > Please note, HTTP(s) does not have a standard URI format, so it is not supported. Please use other formats.
 - [x] Clash Proxies YAML
 - [x] Clash Proxy JSON/JSON5/YAML(single line)
@@ -164,7 +165,7 @@ Push URLs may contain secrets: treat `SUB_STORE_PUSH_SERVICE` as privileged conf
 - [x] QX (SS, SSR, VMess, Trojan, HTTP, SOCKS5, VLESS, AnyTLS, Hysteria 2, mieru)
 - [x] Loon (SS, SSR, VMess, Trojan, HTTP, SOCKS5, SOCKS5-TLS, WireGuard, VLESS, Hysteria 2, AnyTLS, TailScale, Snell)
 - [x] Surge (Direct, SS, VMess, Trojan, HTTP, HTTPS, HTTP/2 CONNECT, SOCKS5, SOCKS5-TLS, AnyTLS, TrustTunnel, TUIC, Snell, Hysteria 2, VLESS, MASQUE(Surge), SSH(Password authentication only), External Proxy Program(only for macOS), WireGuard(Surge to Surge))
-- [x] mihomo(Clash.Meta) Compatible (Direct, SS, SSR, VMess, Trojan, HTTP, SOCKS5, Snell, VLESS, WireGuard, Hysteria, Hysteria 2, TUIC, SSH, mieru, sudoku, AnyTLS, MASQUE, Tailscale, GOST Relay, Shadow QUIC, ZeroTier, OpenVPN)
+- [x] mihomo(Clash.Meta) Compatible (Direct, SS, SSR, VMess, Trojan, HTTP, SOCKS5, Snell, VLESS, WireGuard, Hysteria, Hysteria 2, TUIC, SSH, mieru, sudoku, AnyTLS, MASQUE, Tailscale, GOST Relay, Shadow QUIC, ZeroTier, OpenVPN, NaiveProxy)
 
 Deprecated(The frontend doesn't show it, but the backend still supports it, with the query parameter `target=Clash`):
 
@@ -185,6 +186,8 @@ Deprecated(The frontend doesn't show it, but the backend still supports it, with
 - [x] sing-box
 - [x] V2Ray
 - [x] V2Ray URI
+
+For NaiveProxy (`type: naive`), use `protocol: quic` or `quic: true` to select HTTP/3. HTTPS is the default. If both fields are present, `protocol` takes precedence.
 
 Deprecated:
 
