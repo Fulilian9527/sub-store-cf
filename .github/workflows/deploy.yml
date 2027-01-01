@@ -1,0 +1,50 @@
+name: Deploy Sub-Store Workers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sub-store-workers/**"
+      - ".github/workflows/deploy.yml"
+      - ".github/patches/**"
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Apply Workers adapter patch (if needed)
+        run: |
+          if git apply --check .github/patches/workers-token.patch 2>/dev/null; then
+            git apply .github/patches/workers-token.patch
+            echo "已应用 .github/patches/workers-token.patch"
+          else
+            echo "补丁已存在或无需应用"
+          fi
+
+      - name: Install dependencies
+        working-directory: sub-store-workers
+        run: npm install
+
+      - name: Build
+        working-directory: sub-store-workers
+        run: npm run build
+
+      - name: Deploy to Cloudflare Workers
+        working-directory: sub-store-workers
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

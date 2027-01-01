@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
 
     steps:
       - name: Checkout Your Repo
@@ -25,7 +27,7 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Sync Project 1
+      - name: Sync Project 1 (Sub-Store upstream)
         run: |
           # 克隆原项目（自动拉取默认分支，无论是 master 还是 main）
           git clone --depth=1 https://github.com/sub-store-org/Sub-Store.git temp_p1
@@ -34,31 +36,44 @@ jobs:
           cp -rn temp_p1/* Sub-Store/
           rm -rf temp_p1
 
-      - name: Sync Project 1
+      - name: Sync Project 2 (sub-store-workers upstream)
         run: |
-          # 1. 下载原作者最新代码
-          git clone --depth=1 https://github.com/Yu9191/sub-store-workers.git temp_p2
-          
-          # 2. 确保你的子文件夹存在（防呆设计）
-          mkdir -p sub-store-workers
-          
-          # 3. 强制把新代码覆盖进去（使用 -rf，彻底消除原来的黄色警告）
-          cp -rf temp_p2/* sub-store-workers/
-          rm -rf temp_p2
-          
+          # 上游 Yu9191/sub-store-workers 当前已不可用（404）；克隆失败时跳过覆盖，保留本仓库现有代码
+          if git clone --depth=1 https://github.com/Yu9191/sub-store-workers.git temp_p2; then
+            mkdir -p sub-store-workers
+            cp -rf temp_p2/* sub-store-workers/
+            rm -rf temp_p2
+            # 自动注入你的私人配置：替换 KV ID
+            sed -i 's/你的KV命名空间ID/890fe93c5a984a43ba82c9c2fe26a51d/g' sub-store-workers/wrangler.toml
+          else
+            rm -rf temp_p2
+            echo "上游 sub-store-workers 克隆失败，跳过覆盖（保留 fork 内现有代码）"
+          fi
 
-          # 4. 👇 核心步骤：自动注入你的私人配置
-          # 替换 KV ID
-          sed -i 's/你的KV命名空间ID/890fe93c5a984a43ba82c9c2fe26a51d/g' sub-store-workers/wrangler.toml
-          
+          # 确保 Workers 适配层补丁存在（被上游覆盖时重新打上；已打过则跳过）
+          if git apply --check .github/patches/workers-token.patch 2>/dev/null; then
+            git apply .github/patches/workers-token.patch
+            echo "已应用 .github/patches/workers-token.patch"
+          else
+            echo "补丁已存在或无需应用"
+          fi
 
       - name: Commit and Push
+        id: commit
         run: |
           git add .
           # 只有检测到实际文件变化时才提交
           if [ -n "$(git status --porcelain)" ]; then
             git commit -m "每日定时同步：已更新至原仓库最新版本"
             git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "今日无新代码，跳过同步"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
+
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
