@@ -216,7 +216,7 @@ const peggyPrecompilePlugin = {
 
                 const source = fs.readFileSync(args.path, 'utf8');
 
-                // \u63d0\u53d6\u6587\u6cd5\u5b57\u7b26\u4e32
+                // 提取文法字符串
                 const grammarMatch = source.match(
                     /const grammars\s*=\s*String\.raw`([\s\S]*?)`;/,
                 );
@@ -237,19 +237,37 @@ const peggyPrecompilePlugin = {
                         format: 'commonjs',
                     });
 
-                    // 构建替代模块
-                    const contents = `
-let parser;
-export default function getParser() {
-    if (!parser) {
-        parser = (function() {
+                    // 保留原文件其余代码（辅助函数、具名导出等），只替换文法与 peggy.generate 调用
+                    let contents =
+                        source.slice(0, grammarMatch.index) +
+                        source.slice(grammarMatch.index + grammarMatch[0].length);
+                    // 移除 peggy 导入，避免把 peggy 运行时打进产物
+                    contents = contents.replace(
+                        /^\s*import\s+peggy\s+from\s+['"]peggy['"];?\s*$/m,
+                        '',
+                    );
+                    // 用预编译解析器替换运行时 peggy.generate(grammars)
+                    if (!contents.includes('peggy.generate(grammars)')) {
+                        throw new Error(
+                            'peggy.generate(grammars) call not found',
+                        );
+                    }
+                    contents = contents.replace(
+                        'peggy.generate(grammars)',
+                        '__getPrecompiledParser()',
+                    );
+                    contents += `
+let __precompiledParser;
+function __getPrecompiledParser() {
+    if (!__precompiledParser) {
+        __precompiledParser = (function() {
             var module = { exports: {} };
             var exports = module.exports;
             ${parserSource}
             return module.exports;
         })();
     }
-    return parser;
+    return __precompiledParser;
 }
 `;
                     console.log(
