@@ -34,6 +34,15 @@ jobs:
             echo "补丁已存在或无需应用"
           fi
 
+      - name: Ensure secrets are preserved on deploy
+        run: |
+          if ! grep -q '^keep_vars' sub-store-workers/wrangler.toml; then
+            sed -i '1i keep_vars = true' sub-store-workers/wrangler.toml
+            echo "已在 wrangler.toml 中补充 keep_vars = true"
+          else
+            echo "keep_vars 已配置"
+          fi
+
       - name: Install dependencies
         working-directory: sub-store-workers
         run: npm install

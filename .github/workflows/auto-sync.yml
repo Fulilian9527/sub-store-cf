@@ -50,6 +50,11 @@ jobs:
             echo "上游 sub-store-workers 克隆失败，跳过覆盖（保留 fork 内现有代码）"
           fi
 
+          # 确保 wrangler.toml 保留 Secret（防止上游覆盖后丢失 keep_vars = true）
+          if ! grep -q '^keep_vars' sub-store-workers/wrangler.toml; then
+            sed -i '1i keep_vars = true' sub-store-workers/wrangler.toml
+          fi
+
           # 确保 Workers 适配层补丁存在（被上游覆盖时重新打上；已打过则跳过）
           if git apply --check .github/patches/workers-token.patch 2>/dev/null; then
             git apply .github/patches/workers-token.patch
